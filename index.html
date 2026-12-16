@@ -91,7 +91,8 @@
       <h1>PrintMatrix</h1>
       <p>A Wi-Fi LED dot matrix that shows the progress of up to 32 Klipper printers at a glance. Put it on a shelf in the print room and see which printers are heating, printing, paused, finished or in trouble, without opening a single web page.</p>
       <div class="hero-btns">
-        <a class="k-btn" href="#parts">Parts &amp; wiring</a>
+        <a class="k-btn" href="https://kanrog.com/esp-flasher/?p=printmatrix">Install in your browser</a>
+        <a class="k-btn alt" href="#parts">Parts &amp; wiring</a>
         <a class="k-btn alt" href="#how">How it works</a>
       </div>
     </div>
@@ -281,9 +282,9 @@
     <div class="two">
       <div class="k-box">
         <h3>1. Install the firmware</h3>
-        <p style="margin-top:0">Download <code>firmware.bin</code> from the <a href="https://github.com/Kanrog/printmatrix-firmware/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a> and write it to the D1 mini over USB with <a href="https://docs.espressif.com/projects/esptool/" target="_blank" rel="noopener noreferrer">esptool</a>:</p>
-        <pre><code>esptool.py write_flash 0x0 firmware.bin</code></pre>
-        <p style="margin-bottom:0">A one-click installer that runs in your browser is coming soon. After the first install, updates arrive on their own.</p>
+        <p style="margin-top:0">Plug the D1 mini into your computer and use the <b>browser installer</b>. It works in Chrome or Edge, with nothing to install.</p>
+        <p><a class="k-btn main" href="https://kanrog.com/esp-flasher/?p=printmatrix">Open the installer</a></p>
+        <p style="margin-bottom:0">Prefer the command line? Download <code>firmware.bin</code> from the <a href="https://github.com/Kanrog/printmatrix-firmware/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a> and run <code>esptool.py write_flash 0x0 firmware.bin</code>. After the first install, updates arrive on their own.</p>
       </div>
       <div class="k-box">
         <h3>2. Set it up</h3>
