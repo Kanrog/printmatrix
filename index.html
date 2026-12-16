@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintMatrix</title>
+<meta name="description" content="A Wi-Fi LED dot matrix that shows the print progress of up to 32 Klipper printers at a glance.">
+<link rel="icon" href="https://kanrog.com/favicon.ico">
+<link rel="stylesheet" href="https://kanrog.com/kit.css?v=20261209">
+<link rel="stylesheet" href="https://kanrog.com/theme.css?v=20261209">
+<style>
+  /* PrintMatrix: shared Kanrog kit + site theme colours.
+     No project logo yet, so the main-site accents are used. LED red is only for the matrix itself. */
+  body{--led:#ff3b2f;--led-off:#2e2836;--board:#1d1726}
+  .container{display:flex;flex-direction:column;gap:56px;padding-bottom:10px}
+  section>p.lead{margin:-8px 0 22px;max-width:52em}
+
+  /* hero */
+  .k-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
+  .hero-text .badge{display:inline-block;background:var(--accent2);color:var(--ink);font-weight:700;font-size:.85rem;padding:2px 10px;border:2px solid var(--ink);margin-bottom:14px}
+  .hero-text p{margin-bottom:22px}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+  .hero-matrix{display:flex;flex-direction:column;gap:10px}
+  .hero-matrix .cap{font-weight:700;font-size:.95rem;min-height:1.5em}
+
+  /* matrix canvas */
+  .matrix{display:block;width:100%;height:auto;background:var(--board);border:var(--o) solid var(--ink);box-shadow:-5px 5px 0 var(--ink)}
+
+  /* feature grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:30px}
+  .feat h3{margin:0 0 6px;font-size:1.12rem}
+  .feat p{margin:0;font-size:.95rem}
+  .feat .ico{font-size:1.5rem;line-height:1;margin-bottom:10px}
+
+  /* examples */
+  .examples{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:30px}
+  .example h3{margin:14px 0 4px;font-size:1.05rem}
+  .example p{margin:0;font-size:.92rem}
+
+  /* how it works flow */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:14px;margin-bottom:34px}
+  .flow .k-box{padding:20px 22px 22px}
+  .flow h3{margin:0 0 6px;font-size:1.05rem}
+  .flow p{margin:0;font-size:.92rem}
+  .flow .arrow{align-self:center;font-size:1.8rem;font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+  table.k-table{width:100%;border-collapse:collapse;background:#fff;border:var(--o) solid var(--ink);font-size:.93rem}
+  .k-table th,.k-table td{text-align:left;padding:8px 12px;border-bottom:1.5px solid var(--tint);vertical-align:top}
+  .k-table th{background:var(--ink);color:var(--card);font-weight:700}
+  .k-table tr:last-child td{border-bottom:0}
+  .k-box h3{margin:0 0 10px;font-size:1.1rem}
+  .k-box ul,.k-box ol{margin:0;padding-left:1.2em}
+  .k-box li{margin:4px 0}
+
+  /* wiring */
+  .wiring{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:30px;align-items:start}
+  .wiring svg{width:100%;height:auto;display:block}
+  .wire-key{display:inline-block;width:26px;height:8px;border:1.5px solid var(--ink);vertical-align:middle;margin-right:8px}
+
+  /* screenshots */
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .shots figure{margin:0}
+  .shots figure.wide{grid-column:1/-1}
+  .shots img{display:block;width:100%;height:auto;border:var(--o) solid var(--ink);box-shadow:-6px 6px 0 var(--ink)}
+  .shots figcaption{margin-top:12px;font-size:.93rem}
+  .photo-slot{display:flex;align-items:center;gap:18px}
+  .photo-slot .ico{font-size:2.2rem}
+  .photo-slot p{margin:0}
+
+  @media(max-width:900px){
+    .k-hero,.two,.wiring{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+    .flow .arrow{transform:rotate(90deg);justify-self:center}
+    .shots{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="k">
+<header class="k-wrap k-bar">
+  <a class="k-brand" href="https://kanrog.com/"><img src="https://kanrog.com/Kanrog%20LOGO%20wtext.png" height="42" alt="Kanrog Creations logo"><span>KANROG CREATIONS</span></a>
+  <nav class="k-links">
+    <a class="k-home alt" href="https://github.com/Kanrog/printmatrix-firmware/releases" target="_blank" rel="noopener noreferrer">Firmware releases</a>
+    <a class="k-home" href="https://kanrog.com/#software">← All projects</a>
+  </nav>
+</header>
+
+<main class="k-wrap container">
+  <section class="k-hero">
+    <div class="hero-text">
+      <span class="badge">Beta 0.1</span>
+      <h1>PrintMatrix</h1>
+      <p>A Wi-Fi LED dot matrix that shows the progress of up to 32 Klipper printers at a glance. Put it on a shelf in the print room and see which printers are heating, printing, paused, finished or in trouble, without opening a single web page.</p>
+      <div class="hero-btns">
+        <a class="k-btn" href="#parts">Parts &amp; wiring</a>
+        <a class="k-btn alt" href="#how">How it works</a>
+      </div>
+    </div>
+    <div class="hero-matrix">
+      <canvas class="matrix" id="heroMatrix" aria-label="Animated LED matrix showing example print progress"></canvas>
+      <div class="cap" id="heroCap"></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="k-tag">What it does</h2>
+    <div class="grid">
+      <div class="k-box sm feat"><div class="ico">🖨️</div><h3>Up to 32 printers</h3><p>Each active printer gets its own zone with a progress bar. Add printers by IP address in the web page.</p></div>
+      <div class="k-box sm feat"><div class="ico">📐</div><h3>Lays itself out</h3><p>One printer fills the matrix; more printers split it into narrower zones. Too many for one screen? It cycles through pages.</p></div>
+      <div class="k-box sm feat"><div class="ico">🚦</div><h3>States at a glance</h3><p>Heating, printing, paused, finished and error each have their own pattern, so you can read the matrix from across the room.</p></div>
+      <div class="k-box sm feat"><div class="ico">🖥️</div><h3>Web page with live preview</h3><p>Set everything up from your browser. The preview shows the exact frame the LEDs show, even before a matrix is connected.</p></div>
+      <div class="k-box sm feat"><div class="ico">🔄</div><h3>Updates itself</h3><p>New firmware installs from GitHub on its own, only while no printer is shown, and only after checking it came from GitHub unchanged.</p></div>
+      <div class="k-box sm feat"><div class="ico">🏠</div><h3>Stays on your network</h3><p>It talks straight to Moonraker on your printers. No cloud account, no app, no subscription.</p></div>
+    </div>
+  </section>
+
+  <section id="examples">
+    <h2 class="k-tag">Example displays</h2>
+    <p class="lead">These are real frames from the PrintMatrix render engine on a 32×8 matrix (four modules), drawn here the way the LEDs look.</p>
+    <div class="examples" id="exampleGrid"></div>
+  </section>
+
+  <section id="how">
+    <h2 class="k-tag">How it works</h2>
+    <div class="flow">
+      <div class="k-box sm"><h3>Your Klipper printers</h3><p>Moonraker on each printer reports its state, progress and temperatures.</p></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="k-box sm"><h3>D1 mini (ESP8266)</h3><p>Asks every printer for its status every few seconds over Wi-Fi, picks a layout and draws the next frame.</p></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="k-box sm"><h3>LED matrix</h3><p>One to four chained MAX7219 8×8 modules show the frame, 25 times a second.</p></div>
+    </div>
+    <div class="two">
+      <div class="k-box">
+        <h3>Under the hood</h3>
+        <ul>
+          <li>The D1 mini reads <code>print_stats</code>, <code>virtual_sdcard</code> and the heater temperatures from Moonraker's HTTP API. Use port 7125 for Moonraker, or 80 through Mainsail/Fluidd.</li>
+          <li>Printers that aren't doing anything drop off the matrix, so the active ones get more room.</li>
+          <li>The web page runs on the D1 mini itself, at <code>http://printmatrix.local</code>. Settings are stored on the board and survive updates.</li>
+          <li>Updates come from the public firmware releases over a verified HTTPS connection, and the firmware's checksum is checked before it's installed.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="k-table">
+          <thead><tr><th>State</th><th>What the LEDs do</th></tr></thead>
+          <tbody>
+            <tr><td><b>Printing</b></td><td>The zone fills up with progress</td></tr>
+            <tr><td><b>Heating</b></td><td>A dot runs along the bottom</td></tr>
+            <tr><td><b>Paused</b></td><td>The progress bar blinks slowly</td></tr>
+            <tr><td><b>Finished</b></td><td>Sparkle, solid, smiley or off (your choice), for 5 minutes by default</td></tr>
+            <tr><td><b>Error</b></td><td>A fast-blinking X</td></tr>
+            <tr><td><b>Idle / offline</b></td><td>Off</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="parts">
+    <h2 class="k-tag">Parts needed</h2>
+    <table class="k-table">
+      <thead><tr><th>Part</th><th>Qty</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><b>Wemos D1 mini</b> (ESP8266)</td><td>1</td><td>Clones work fine.</td></tr>
+        <tr><td><b>MAX7219 8×8 LED module</b>, FC-16 type</td><td>1–4</td><td>A ready-made 4-in-1 (32×8) board is the easiest. Single modules can be chained.</td></tr>
+        <tr><td><b>Jumper wires</b>, female to female</td><td>5</td><td>Or solder the wires directly.</td></tr>
+        <tr><td><b>USB power supply</b>, 5 V, at least 1 A, and a cable for the D1 mini</td><td>1</td><td>The matrix is powered through the D1 mini's 5V pin. A full 32×8 matrix at high brightness can draw over 1 A.</td></tr>
+        <tr><td><b>74HCT125 level shifter</b></td><td>optional</td><td>Only if the matrix flickers or shows garbage (see the note below).</td></tr>
+        <tr><td><b>Enclosure</b></td><td>optional</td><td>A 3D-printable case is planned.</td></tr>
+      </tbody>
+    </table>
+    <p>You also need Klipper printers running Moonraker on the same network, and a 2.4 GHz Wi-Fi network for the D1 mini.</p>
+  </section>
+
+  <section id="wiring">
+    <h2 class="k-tag">Wiring</h2>
+    <div class="wiring">
+      <div class="k-box">
+        <svg viewBox="6 8 772 386" role="img" aria-labelledby="wiringTitle">
+          <title id="wiringTitle">Wiring: D1 mini 5V to VCC, G to GND, D7 to DIN, D8 to CS, D5 to CLK</title>
+          <defs>
+            <radialGradient id="ledOff" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#4a4252"/><stop offset=".6" stop-color="#2e2836"/><stop offset="1" stop-color="#221d29"/></radialGradient>
+            <radialGradient id="ledOn" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffb3ad"/><stop offset=".45" stop-color="#ff3b2f"/><stop offset="1" stop-color="#e02a1f"/></radialGradient>
+          </defs>
+          <!-- D1 mini board -->
+          <rect x="53" y="47" width="200" height="290" fill="#1d1726"/>
+          <rect x="60" y="40" width="200" height="290" fill="#2f5fc4" stroke="#1d1726" stroke-width="3"/>
+          <rect x="134" y="54" width="52" height="96" fill="#c9c9d1" stroke="#1d1726" stroke-width="2.5"/>
+          <text x="160" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#1d1726" transform="rotate(-90 160 102)">ESP8266</text>
+          <rect x="136" y="316" width="48" height="24" fill="#c9c9d1" stroke="#1d1726" stroke-width="2.5"/>
+          <text x="160" y="333" text-anchor="middle" font-size="11" font-weight="700" fill="#1d1726">USB</text>
+          <text x="160" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1d1726">Wemos D1 mini</text>
+          <g font-size="14" font-weight="700" fill="#fff">
+            <g text-anchor="start">
+              <text x="96" y="79">RST</text><text x="96" y="111">A0</text><text x="96" y="143">D0</text><text x="96" y="175">D5</text>
+              <text x="96" y="207">D6</text><text x="96" y="239">D7</text><text x="96" y="271">D8</text><text x="96" y="303">3V3</text>
+            </g>
+            <g text-anchor="end">
+              <text x="224" y="79">TX</text><text x="224" y="111">RX</text><text x="224" y="143">D1</text><text x="224" y="175">D2</text>
+              <text x="224" y="207">D3</text><text x="224" y="239">D4</text><text x="224" y="271">G</text><text x="224" y="303">5V</text>
+            </g>
+          </g>
+          <!-- wires: ink casing, then colour -->
+          <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <g stroke="#1d1726" stroke-width="9">
+              <path d="M238 299 H318 V140 H482"/><path d="M238 267 H300 V162 H482"/>
+              <path d="M82 171 H22 V380 H420 V228 H482"/><path d="M82 235 H36 V366 H380 V184 H482"/><path d="M82 267 H50 V352 H400 V206 H482"/>
+            </g>
+            <g stroke-width="5">
+              <path stroke="#e5484d" d="M238 299 H318 V140 H482"/>
+              <path stroke="#6b6478" d="M238 267 H300 V162 H482"/>
+              <path stroke="#5cc8ec" d="M82 171 H22 V380 H420 V228 H482"/>
+              <path stroke="#45d9a0" d="M82 235 H36 V366 H380 V184 H482"/>
+              <path stroke="#ffd04d" d="M82 267 H50 V352 H400 V206 H482"/>
+            </g>
+          </g>
+          <!-- D1 mini pins -->
+          <g stroke="#1d1726" stroke-width="2" fill="#e8c35a">
+            <circle cx="82" cy="75" r="6"/><circle cx="82" cy="107" r="6"/><circle cx="82" cy="139" r="6"/><circle cx="82" cy="171" r="6"/>
+            <circle cx="82" cy="203" r="6"/><circle cx="82" cy="235" r="6"/><circle cx="82" cy="267" r="6"/><circle cx="82" cy="299" r="6"/>
+            <circle cx="238" cy="75" r="6"/><circle cx="238" cy="107" r="6"/><circle cx="238" cy="139" r="6"/><circle cx="238" cy="171" r="6"/>
+            <circle cx="238" cy="203" r="6"/><circle cx="238" cy="235" r="6"/><circle cx="238" cy="267" r="6"/><circle cx="238" cy="299" r="6"/>
+          </g>
+          <!-- MAX7219 4-in-1 module -->
+          <rect x="463" y="127" width="300" height="130" fill="#1d1726"/>
+          <rect x="470" y="120" width="300" height="130" fill="#3c7a4c" stroke="#1d1726" stroke-width="3"/>
+          <g font-size="14" font-weight="700" fill="#fff" text-anchor="start">
+            <text x="494" y="145">VCC</text><text x="494" y="167">GND</text><text x="494" y="189">DIN</text><text x="494" y="211">CS</text><text x="494" y="233">CLK</text>
+          </g>
+          <g stroke="#1d1726" stroke-width="2" fill="#e8c35a">
+            <circle cx="482" cy="140" r="6"/><circle cx="482" cy="162" r="6"/><circle cx="482" cy="184" r="6"/><circle cx="482" cy="206" r="6"/><circle cx="482" cy="228" r="6"/>
+          </g>
+          <rect x="538" y="156" width="226" height="60" fill="#1d1726"/>
+          <g id="moduleLeds"></g>
+          <text x="620" y="108" text-anchor="middle" font-size="16" font-weight="700" fill="#1d1726">MAX7219 4-in-1 module</text>
+          <text x="620" y="276" text-anchor="middle" font-size="13" fill="#1d1726">input side on the left</text>
+        </svg>
+      </div>
+      <div>
+        <table class="k-table">
+          <thead><tr><th>Module pin</th><th>D1 mini pin</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wire-key" style="background:#e5484d"></span>VCC</td><td><b>5V</b> (not 3V3)</td></tr>
+            <tr><td><span class="wire-key" style="background:#6b6478"></span>GND</td><td>G</td></tr>
+            <tr><td><span class="wire-key" style="background:#45d9a0"></span>DIN</td><td>D7</td></tr>
+            <tr><td><span class="wire-key" style="background:#ffd04d"></span>CS</td><td>D8</td></tr>
+            <tr><td><span class="wire-key" style="background:#5cc8ec"></span>CLK</td><td>D5</td></tr>
+          </tbody>
+        </table>
+        <div class="k-box sm" style="margin-top:28px">
+          <h3>Good to know</h3>
+          <ul>
+            <li>Wire to the module's <b>input</b> side, marked DIN, usually with an arrow pointing into the module.</li>
+            <li>To chain single modules, connect each module's output to the next one's input.</li>
+            <li>The D1 mini sends 3.3 V signals and the MAX7219 expects about 3.5 V. It usually works anyway. If it flickers, use shorter wires or add a 74HCT125 level shifter on DIN, CS and CLK.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <h2 class="k-tag">The web page</h2>
+    <p class="lead">Everything is set up from a browser at <code>http://printmatrix.local</code>. These screenshots show four test printers.</p>
+    <div class="shots">
+      <figure class="wide">
+        <a href="images/live.png"><img src="images/live.png" width="1280" height="860" alt="Live tab: matrix preview with four printer zones and a status card for each printer" loading="lazy"></a>
+        <figcaption><b>Live.</b> The matrix preview shows the exact frame on the LEDs, with a status card for each printer below it.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/printers.png"><img src="images/printers.png" width="1280" height="720" alt="Printers tab: a list of printers with name, IP address, port and API key" loading="lazy"></a>
+        <figcaption><b>Printers.</b> Add up to 32 printers by IP address. The order here is the order on the matrix.</figcaption>
+      </figure>
+      <figure>
+        <a href="images/display.png"><img src="images/display.png" width="1280" height="860" alt="Display tab: matrix size, orientation, layout and brightness settings" loading="lazy"></a>
+        <figcaption><b>Display.</b> Matrix size, orientation, layout, brightness, the finished-print effect and auto-sleep.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2 class="k-tag">Getting started</h2>
+    <div class="two">
+      <div class="k-box">
+        <h3>1. Install the firmware</h3>
+        <p style="margin-top:0">Download <code>firmware.bin</code> from the <a href="https://github.com/Kanrog/printmatrix-firmware/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a> and write it to the D1 mini over USB with <a href="https://docs.espressif.com/projects/esptool/" target="_blank" rel="noopener noreferrer">esptool</a>:</p>
+        <pre><code>esptool.py write_flash 0x0 firmware.bin</code></pre>
+        <p style="margin-bottom:0">A one-click installer that runs in your browser is coming soon. After the first install, updates arrive on their own.</p>
+      </div>
+      <div class="k-box">
+        <h3>2. Set it up</h3>
+        <ol>
+          <li>Power it up. The D1 mini opens a Wi-Fi network called <b>PrintMatrix-Setup</b>.</li>
+          <li>Join it with your phone and pick your home Wi-Fi in the page that opens.</li>
+          <li>Open <code>http://printmatrix.local</code>.</li>
+          <li>Under <b>Printers</b>, add each printer's IP address.</li>
+          <li>Under <b>Display</b>, set the matrix size. Under <b>Hardware</b>, check the orientation with the module-number test.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="photos">
+    <h2 class="k-tag">Photos</h2>
+    <div class="k-box sm photo-slot"><div class="ico">📷</div><p>Photos of a finished unit are coming once the first one is built.</p></div>
+  </section>
+</main>
+
+<footer class="k-foot">PrintMatrix is a <a href="https://kanrog.com/">Kanrog Creations</a> project.</footer>
+
+<script>
+// Real frames recorded from the PrintMatrix render engine (tools/devserver.py, /api/live).
+const SCENES = [{"id":"one","title":"One printer","text":"A single print fills the whole matrix.","w":32,"h":8,"frames":[["11111111111111111111000000000000","11111111111111111111000000000000","11111111111111111111000000000000","11111111111111111111000000000000","11111111111111111111100000000000","11111111111111111111100000000000","11111111111111111111100000000000","11111111111111111111100000000000"]]},{"id":"four","title":"Four printers","text":"The matrix splits into one zone per active printer.","w":32,"h":8,"frames":[["00000000000000000000000000000000","00000000000000000111110000000000","00000000000000000111111100000000","00000000011100000111111100000000","00000000011111110111111100000000","00000000011111110111111101111000","00000000011111110111111101111111","11111111011111110111111101111111"]]},{"id":"eight","title":"Eight printers","text":"Zones get smaller as more printers run.","w":32,"h":8,"frames":[["00000000000000000000000001000110","00000000000000000000010001110111","00000000000000000000011101110111","00000000000001000111011101110111","00000000010001110111011101110111","00000100011101110111011101110111","00000111011101110111011101110111","11110111011101110111011101110111"]]},{"id":"states","title":"Heating, paused, done","text":"Each state has its own pattern, so you can tell them apart at a glance.","w":32,"h":8,"frames":[["00000000000000000000000001111111","00000000000000000000000001111011","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","00100000011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001101111","01000000011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101101111","01000000011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00100000011111110111111101101111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00010000011111110111111101101111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00001000011111110111111101101111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101011111","00000100011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001011111","00000010011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111011","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","00000001011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111011","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","00000010011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111101","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00000100011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111101","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00001000011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111101","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00010000011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001011111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00100000011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001011111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","01000000011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111101","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","10000000011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111101","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","01000000011111110000000001111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110000111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00010000011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110000111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00001000011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110000111111","00000000011111000111111101111111","00000000011111110111111101111111","00000000011111110111111101111111","00000100011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111100111111","00000000011111110111111101111111","00000010011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000111110001111111","00000000011111000111111101111111","00000000011111110111111100111111","00000000011111110111111101111111","00000001011111110111111101111111"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","00000010011111110000000001111011"],["00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000000000000000000001111111","00000000011111000000000001111111","00000000011111110000000001111111","00000000011111110000000001111111","00000100011111110000000001111011"]]},{"id":"thirtytwo","title":"32 printers","text":"A full farm: one 2-pixel bar per printer.","w":32,"h":8,"frames":[["00000000000000000000000000011111","00000000000000000000000111111111","00000000000000000001111111111111","00000000000000011111111111111111","00000000000111111111111111111111","00000001111111111111111111111111","00011111111111111111111111111111","11111111111111111111111111111111"]]}];
+
+function drawMatrix(canvas, rows) {
+  const h = rows.length, w = rows[0].length;
+  const cssW = canvas.clientWidth || 600, pitch = cssW / (w + 1);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(pitch * (h + 1) * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const r = pitch * 0.4;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const cx = pitch * (x + 1), cy = pitch * (y + 1), on = rows[y][x] === "1";
+    const g = ctx.createRadialGradient(cx - r * .3, cy - r * .4, r * .1, cx, cy, r);
+    if (on) { g.addColorStop(0, "#ffb3ad"); g.addColorStop(.45, "#ff3b2f"); g.addColorStop(1, "#e02a1f"); }
+    else { g.addColorStop(0, "#4a4252"); g.addColorStop(.55, "#2e2836"); g.addColorStop(1, "#221d29"); }
+    ctx.shadowColor = on ? "rgba(255,59,47,.75)" : "transparent";
+    ctx.shadowBlur = on ? r * 1.3 : 0;
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// One canvas per scene; animated scenes step through their frames.
+const players = [];
+function addPlayer(canvas, scene) { const p = { canvas, scene, i: 0 }; players.push(p); drawMatrix(canvas, scene.frames[0]); return p; }
+
+const grid = document.getElementById("exampleGrid");
+for (const s of SCENES) {
+  const box = document.createElement("div");
+  box.className = "example";
+  box.innerHTML = `<canvas class="matrix" aria-label="${s.title}"></canvas><h3>${s.title}</h3><p>${s.text}</p>`;
+  grid.appendChild(box);
+  addPlayer(box.querySelector("canvas"), s);
+}
+
+// Hero: cycle through every scene.
+const heroCanvas = document.getElementById("heroMatrix"), heroCap = document.getElementById("heroCap");
+let heroScene = 0;
+const hero = addPlayer(heroCanvas, SCENES[0]);
+heroCap.textContent = SCENES[0].title;
+setInterval(() => {
+  heroScene = (heroScene + 1) % SCENES.length;
+  hero.scene = SCENES[heroScene]; hero.i = 0;
+  heroCap.textContent = hero.scene.title;
+  drawMatrix(heroCanvas, hero.scene.frames[0]);
+}, 3500);
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!still) setInterval(() => {
+  for (const p of players) if (p.scene.frames.length > 1) {
+    p.i = (p.i + 1) % p.scene.frames.length;
+    drawMatrix(p.canvas, p.scene.frames[p.i]);
+  }
+}, 120);
+addEventListener("resize", () => { for (const p of players) drawMatrix(p.canvas, p.scene.frames[p.i]); });
+
+// LEDs on the wiring diagram's module: a progress bar per module.
+(function () {
+  const g = document.getElementById("moduleLeds"), ns = "http://www.w3.org/2000/svg";
+  const fill = [8, 5, 7, 3];
+  for (let m = 0; m < 4; m++) for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", 545 + m * 55.5 + x * 6.6);
+    c.setAttribute("cy", 163 + y * 6.6);
+    c.setAttribute("r", 2.6);
+    c.setAttribute("fill", 7 - y < fill[m] ? "url(#ledOn)" : "url(#ledOff)");
+    g.appendChild(c);
+  }
+})();
+</script>
+</body>
+</html>
