@@ -68,7 +68,35 @@
   .photo-slot .ico{font-size:2.2rem}
   .photo-slot p{margin:0}
 
+  /* interactive preview */
+  .try{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px;align-items:start}
+  .try-stage{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--board);border:var(--o) solid var(--ink);box-shadow:-6px 6px 0 var(--ink);padding:22px 18px 16px}
+  .try-stage canvas{display:block;max-width:100%}
+  .try-cap{color:#cfc6da;font-size:.9rem;text-align:center;min-height:1.4em}
+  .try-presets{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .try-presets button{font:inherit;font-size:.85rem;font-weight:700;padding:5px 12px;background:#2e2836;color:#f3eef8;border:1.5px solid #5a5066;border-radius:6px;cursor:pointer}
+  .try-presets button:hover,.try-presets button.on{background:var(--led);border-color:var(--led);color:#fff}
+  .try .k-box h3{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .try label.f{display:block;font-weight:700;font-size:.88rem;margin:0 0 12px}
+  .try label.f select,.try label.f input{display:block;width:100%;margin-top:4px}
+  .try label.c{display:flex;gap:8px;align-items:center;font-size:.92rem;margin:0 0 8px}
+  .try select,.try input[type=number]{font:inherit;font-size:.92rem;padding:5px 7px;border:1.5px solid var(--ink);border-radius:5px;background:#fff;color:var(--ink)}
+  .try .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tp-list{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto;padding-right:4px}
+  .tp{display:grid;grid-template-columns:2.6em 7.6em minmax(60px,1fr) 3em 1.9em;gap:8px;align-items:center;font-size:.9rem;padding:3px 6px;border-radius:5px;border-left:4px solid transparent}
+  .tp.vis{border-left-color:var(--led);background:rgba(255,59,47,.07)}
+  .tp .n{font-weight:700}
+  .tp .pct{text-align:right;font-variant-numeric:tabular-nums}
+  .tp input[type=range]{width:100%;accent-color:var(--led)}
+  .tp button,.try h3 button{font:inherit;font-size:.85rem;font-weight:700;background:none;border:1.5px solid var(--ink);border-radius:5px;cursor:pointer;padding:2px 8px}
+  .tp button{padding:1px 0}
+  .tp button:hover,.try h3 button:hover{background:var(--ink);color:var(--card)}
+  .try h3 button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
+  .try .note{font-size:.85rem;margin:10px 0 0;opacity:.8}
+  #tryErr{margin:0}
+
   @media(max-width:900px){
+    .try{grid-template-columns:1fr}
     .k-hero,.two,.wiring{grid-template-columns:1fr}
     .flow{grid-template-columns:1fr}
     .flow .arrow{transform:rotate(90deg);justify-self:center}
@@ -93,6 +121,7 @@
       <p>A Wi-Fi LED dot matrix that shows the progress of up to 32 Klipper printers at a glance. Put it on a shelf in the print room and see which printers are heating, printing, paused, finished or in trouble, without opening a single web page.</p>
       <div class="hero-btns">
         <a class="k-btn" href="https://kanrog.com/esp-flasher/?p=printmatrix">Install in your browser</a>
+        <a class="k-btn alt" href="#try">Try it</a>
         <a class="k-btn alt" href="#parts">Parts &amp; wiring</a>
         <a class="k-btn alt" href="#how">How it works</a>
       </div>
@@ -123,6 +152,46 @@
     <div class="examples" id="exampleGrid"></div>
   </section>
 
+  <section id="try">
+    <h2 class="k-tag">Try it</h2>
+    <p class="lead">This is the real PrintMatrix render engine running in your browser, built from the same code as the firmware. Set up your printers and your matrix, and see exactly what the LEDs would show.</p>
+    <p class="k-box sm" id="tryErr" hidden>The preview needs WebAssembly, which this browser doesn't allow. The example displays above show real frames instead.</p>
+    <div class="try" id="tryBox">
+      <div class="try-stage">
+        <canvas id="tryMatrix" aria-label="Interactive LED matrix preview"></canvas>
+        <div class="try-cap" id="tryCap"></div>
+        <div class="try-presets" id="tryPresets"></div>
+      </div>
+      <div class="k-box">
+        <h3>Printers <button type="button" id="tryAdd">+ Add printer</button></h3>
+        <div class="tp-list" id="tryList"></div>
+        <label class="c" style="margin-top:12px"><input type="checkbox" id="tryRun" checked> Prints move along on their own (much faster than real life)</label>
+        <p class="note">A red edge marks printers on the matrix right now.</p>
+      </div>
+      <div class="k-box">
+        <h3>Matrix</h3>
+        <div class="row2">
+          <label class="f">Size
+            <select id="t_modules"><option value="1">8×8 (1 module)</option><option value="2">8×16 (2 modules)</option><option value="3">8×24 (3 modules)</option><option value="4" selected>8×32 (4 modules)</option></select></label>
+          <label class="f">Orientation
+            <select id="t_rotation"><option value="0">Landscape</option><option value="90">Portrait</option></select></label>
+        </div>
+        <label class="f">Layout mode
+          <select id="t_autoFit"><option value="1">Auto-fit: active printers only</option><option value="0">Fixed slots: every printer</option></select></label>
+        <div class="row2">
+          <label class="f">Printers per page
+            <input type="number" id="t_maxPerPage" min="1" max="32" value="32"></label>
+          <label class="f">Seconds per page
+            <input type="number" id="t_pageSec" min="1" max="60" value="5"></label>
+        </div>
+        <label class="f">Finished print
+          <select id="t_completeEffect"><option value="0">Sparkle</option><option value="1">Solid full zone</option><option value="2">Smiley (small zones use solid)</option><option value="3">Off</option></select></label>
+        <label class="c"><input type="checkbox" id="t_borders" checked> Gaps between zones</label>
+        <label class="c"><input type="checkbox" id="t_blinkProgress" checked> Blink leading pixel on progress bars</label>
+      </div>
+    </div>
+  </section>
+
   <section id="how">
     <h2 class="k-tag">How it works</h2>
     <div class="flow">
@@ -141,6 +210,7 @@
           <li>The web page runs on the D1 mini itself, at <code>http://printmatrix.local</code>. Settings are stored on the board and survive updates.</li>
           <li>The printer scan runs in your browser, not on the D1 mini: it asks every address on your network whether Moonraker answers on port 7125.</li>
           <li>The matrix view at <code>http://printmatrix.local/?matrix</code> draws the same frames as the LEDs, so a screen and a real matrix always agree.</li>
+          <li>The <a href="#try">Try it</a> preview on this page runs that same render engine in your browser, compiled to WebAssembly.</li>
           <li>Updates come from the public firmware releases over a verified HTTPS connection, and the firmware's checksum is checked before it's installed.</li>
         </ul>
       </div>
@@ -375,6 +445,204 @@ if (!still) setInterval(() => {
   }
 }, 120);
 addEventListener("resize", () => { for (const p of players) drawMatrix(p.canvas, p.scene.frames[p.i]); });
+
+// Interactive preview. render.wasm is the firmware's render engine
+// (src/render.cpp + tools/render_wasm.cpp), so layout and animations come from
+// the same code as the LEDs; this script only feeds it printers and draws.
+(async function () {
+  const $ = id => document.getElementById(id);
+  const STATES = ["Offline", "Idle", "Heating", "Printing", "Paused", "Finished", "Cancelled", "Error"];
+  const OFF = 0, IDLE = 1, HEAT = 2, PRINT = 3, PAUSE = 4, DONE = 5, CANCEL = 6, ERR = 7;
+  let ex;
+  try {
+    const imp = {};
+    let inst;
+    try { inst = await WebAssembly.instantiateStreaming(fetch("render.wasm"), imp); }
+    catch (e) { inst = await WebAssembly.instantiate(await (await fetch("render.wasm")).arrayBuffer(), imp); }
+    ex = inst.instance.exports;
+    if (ex._initialize) ex._initialize();
+  } catch (e) {
+    $("tryBox").hidden = true; $("tryErr").hidden = false; return;
+  }
+
+  const MAX = 32;
+  let printers = [];
+  const set = { modules: 4, rotation: 0, autoFit: 1, maxPerPage: 32, pageSec: 5, completeEffect: 0, borders: 1, blinkProgress: 1 };
+
+  // Starting points; every one can be changed afterwards.
+  const P = (state, progress) => ({ state, progress });
+  const PRESETS = [
+    { name: "Mixed farm", list: () => [P(PRINT, .62), P(HEAT, 0), P(PAUSE, .41), P(DONE, 1), P(PRINT, .18), P(IDLE, 0)] },
+    { name: "One printer", list: () => [P(PRINT, .35)] },
+    { name: "Four printing", list: () => [P(PRINT, .8), P(PRINT, .55), P(PRINT, .3), P(PRINT, .1)] },
+    { name: "Trouble", list: () => [P(PRINT, .7), P(ERR, .45), P(PAUSE, .2), P(CANCEL, .6)] },
+    { name: "12 printers", list: () => Array.from({ length: 12 }, (_, i) => P(PRINT, ((i * 37) % 100) / 100)) },
+    { name: "32 printers", list: () => Array.from({ length: 32 }, (_, i) => P(PRINT, (i + 1) / 33)) },
+  ];
+
+  // ---- printer list ----
+  const list = $("tryList");
+  function rowHtml(i) {
+    const opts = STATES.map((s, k) => `<option value="${k}">${s}</option>`).join("");
+    return `<span class="n">P${i + 1}</span><select aria-label="Printer ${i + 1} state">${opts}</select>` +
+      `<input type="range" min="0" max="100" aria-label="Printer ${i + 1} progress"><span class="pct"></span>` +
+      `<button type="button" title="Remove printer ${i + 1}" aria-label="Remove printer ${i + 1}">✕</button>`;
+  }
+  function buildList() {
+    list.innerHTML = "";
+    printers.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "tp";
+      row.innerHTML = rowHtml(i);
+      const [sel, rng, pct, del] = [row.querySelector("select"), row.querySelector("input"), row.querySelector(".pct"), row.querySelector("button")];
+      sel.value = p.state;
+      sel.onchange = () => {
+        p.state = +sel.value; p.heat = 0;
+        if (p.state === DONE) p.progress = 1;
+        if ((p.state === PRINT || p.state === HEAT) && p.progress >= 1) p.progress = 0;
+        syncRow(i);
+      };
+      rng.oninput = () => { p.progress = rng.value / 100; syncRow(i); };
+      del.onclick = () => { printers.splice(i, 1); buildList(); clearPreset(); };
+      p.el = { row, sel, rng, pct };
+      list.appendChild(row);
+      syncRow(i);
+    });
+    $("tryAdd").disabled = printers.length >= MAX;
+  }
+  function syncRow(i) {
+    const p = printers[i], e = p.el, v = Math.round(p.progress * 100);
+    if (+e.sel.value !== p.state) e.sel.value = p.state;
+    if (+e.rng.value !== v) e.rng.value = v;
+    const t = v + "%";
+    if (e.pct.textContent !== t) e.pct.textContent = t;
+  }
+  $("tryAdd").onclick = () => {
+    if (printers.length >= MAX) return;
+    printers.push(P(PRINT, 0)); buildList(); clearPreset();
+    list.scrollTop = list.scrollHeight;
+  };
+
+  // ---- presets ----
+  const presetBox = $("tryPresets");
+  PRESETS.forEach((pr, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = pr.name;
+    b.onclick = () => usePreset(k);
+    presetBox.appendChild(b);
+  });
+  function clearPreset() { presetBox.querySelectorAll("button").forEach(b => b.classList.remove("on")); }
+  function usePreset(k) {
+    printers = PRESETS[k].list();
+    buildList(); clearPreset();
+    presetBox.children[k].classList.add("on");
+  }
+
+  // ---- matrix settings ----
+  for (const k of Object.keys(set)) {
+    const el = $("t_" + k);
+    const read = () => {
+      if (el.type === "checkbox") set[k] = el.checked ? 1 : 0;
+      else if (el.type === "number") {
+        const lo = +el.min, hi = +el.max;
+        let v = Math.round(+el.value);
+        if (!isFinite(v) || el.value === "") return;
+        set[k] = Math.min(hi, Math.max(lo, v));
+      } else set[k] = +el.value;
+    };
+    el.addEventListener(el.type === "number" ? "input" : "change", read);
+    if (el.type === "number") el.addEventListener("change", () => { read(); el.value = set[k]; });
+  }
+
+  // ---- simulated printers: only the inputs move, the engine draws them ----
+  function simulate(dt) {
+    if (!$("tryRun").checked) return;
+    printers.forEach((p, i) => {
+      if (p.state === HEAT) {
+        p.heat = (p.heat || 0) + dt;
+        if (p.heat > 4) { p.state = PRINT; p.heat = 0; }
+      } else if (p.state === PRINT) {
+        p.progress += dt * 0.025;   // a whole print in 40 s
+        if (p.progress >= 1) { p.progress = 1; p.state = DONE; p.done = 0; }
+      } else if (p.state === DONE) {
+        p.done = (p.done || 0) + dt;
+        if (p.done > 12) { p.state = HEAT; p.progress = 0; p.heat = 0; }   // next print
+      }
+      syncRow(i);
+    });
+  }
+
+  // ---- drawing (round LEDs, like the rest of the site) ----
+  const canvas = $("tryMatrix"), stage = canvas.parentElement, cap = $("tryCap");
+  let sprites = null;
+  function sprite(on, pitch, dpr) {
+    const r = pitch * 0.4 * dpr, s = Math.ceil(pitch * 2 * dpr);
+    const c = document.createElement("canvas");
+    c.width = c.height = s;
+    const g2 = c.getContext("2d"), cx = s / 2;
+    const g = g2.createRadialGradient(cx - r * .3, cx - r * .4, r * .1, cx, cx, r);
+    if (on) { g.addColorStop(0, "#ffb3ad"); g.addColorStop(.45, "#ff3b2f"); g.addColorStop(1, "#e02a1f"); }
+    else { g.addColorStop(0, "#4a4252"); g.addColorStop(.55, "#2e2836"); g.addColorStop(1, "#221d29"); }
+    if (on) { g2.shadowColor = "rgba(255,59,47,.75)"; g2.shadowBlur = r * 1.3; }
+    g2.fillStyle = g;
+    g2.beginPath(); g2.arc(cx, cx, r, 0, Math.PI * 2); g2.fill();
+    return c;
+  }
+  function draw(rows, lw, lh) {
+    const dpr = window.devicePixelRatio || 1;
+    const avail = stage.clientWidth - 36, maxH = Math.max(220, Math.min(520, innerHeight * 0.62));
+    const pitch = Math.max(4, Math.min(avail / (lw + 1), maxH / (lh + 1), 44));
+    const W = Math.round(pitch * (lw + 1)), H = Math.round(pitch * (lh + 1));
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    }
+    const key = pitch + "/" + dpr;
+    if (!sprites || sprites.key !== key) sprites = { key, on: sprite(true, pitch, dpr), off: sprite(false, pitch, dpr) };
+    const ctx = canvas.getContext("2d"), half = sprites.on.width / 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let pass = 0; pass < 2; pass++) {
+      const img = pass ? sprites.on : sprites.off;
+      for (let y = 0; y < lh; y++) {
+        const row = rows[y];
+        for (let x = 0; x < lw; x++) {
+          if (((row >>> x) & 1) !== pass) continue;
+          ctx.drawImage(img, pitch * (x + 1) * dpr - half, pitch * (y + 1) * dpr - half);
+        }
+      }
+    }
+  }
+
+  // ---- render loop: 25 frames a second, like the device ----
+  let visible = true, last = 0, lastSim = performance.now();
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible || document.hidden || now - last < 40) return;
+    last = now;
+    simulate(Math.min(0.5, (now - lastSim) / 1000)); lastSim = now;
+
+    const buf = ex.memory.buffer, n = printers.length;
+    const st = new Uint8Array(buf, ex.pm_states(), MAX), pr = new Float32Array(buf, ex.pm_progress(), MAX);
+    for (let i = 0; i < n; i++) { st[i] = printers[i].state; pr[i] = printers[i].progress; }
+    ex.pm_render(set.modules, set.rotation, set.borders, set.autoFit, set.maxPerPage,
+      set.pageSec * 1000, set.blinkProgress, set.completeEffect, n, now >>> 0);
+    const info = new Int32Array(buf, ex.pm_info(), 6), zones = new Int32Array(buf, ex.pm_zones(), MAX * 5);
+    const [lw, lh, zc, page, pages] = info;
+    draw(new Uint32Array(buf, ex.pm_rows(), 32), lw, lh);
+
+    const shown = new Set();
+    for (let z = 0; z < zc; z++) shown.add(zones[z * 5 + 4]);
+    printers.forEach((p, i) => p.el.row.classList.toggle("vis", shown.has(i)));
+    let t = `${lw}×${lh} LEDs · ` + (zc ? `${zc} printer${zc > 1 ? "s" : ""} on screen` : "nothing to show, so the matrix stays dark");
+    if (pages > 1) t += ` · page ${page + 1} of ${pages}`;
+    if (cap.textContent !== t) cap.textContent = t;
+  }
+  usePreset(0);
+  requestAnimationFrame(frame);
+})();
 
 // LEDs on the wiring diagram's module: a progress bar per module.
 (function () {
