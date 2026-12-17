@@ -63,6 +63,7 @@
   .shots figure.wide{grid-column:1/-1}
   .shots img{display:block;width:100%;height:auto;border:var(--o) solid var(--ink);box-shadow:-6px 6px 0 var(--ink)}
   .shots figcaption{margin-top:12px;font-size:.93rem}
+  .shots img.screen{border:10px solid var(--board);border-radius:14px}
   .photo-slot{display:flex;align-items:center;gap:18px}
   .photo-slot .ico{font-size:2.2rem}
   .photo-slot p{margin:0}
@@ -105,12 +106,14 @@
   <section id="features">
     <h2 class="k-tag">What it does</h2>
     <div class="grid">
-      <div class="k-box sm feat"><div class="ico">🖨️</div><h3>Up to 32 printers</h3><p>Each active printer gets its own zone with a progress bar. Add printers by IP address in the web page.</p></div>
-      <div class="k-box sm feat"><div class="ico">📐</div><h3>Lays itself out</h3><p>One printer fills the matrix; more printers split it into narrower zones. Too many for one screen? It cycles through pages.</p></div>
+      <div class="k-box sm feat"><div class="ico">🖨️</div><h3>Up to 32 printers</h3><p>Each active printer gets its own zone with a progress bar. One printer fills the matrix, more split it into narrower zones, and too many for one screen cycle through pages.</p></div>
       <div class="k-box sm feat"><div class="ico">🚦</div><h3>States at a glance</h3><p>Heating, printing, paused, finished and error each have their own pattern, so you can read the matrix from across the room.</p></div>
       <div class="k-box sm feat"><div class="ico">🖥️</div><h3>Web page with live preview</h3><p>Set everything up from your browser. The preview shows the exact frame the LEDs show, even before a matrix is connected.</p></div>
       <div class="k-box sm feat"><div class="ico">🔄</div><h3>Updates itself</h3><p>New firmware installs from GitHub on its own, only while no printer is shown, and only after checking it came from GitHub unchanged.</p></div>
       <div class="k-box sm feat"><div class="ico">🏠</div><h3>Stays on your network</h3><p>It talks straight to Moonraker on your printers. No cloud account, no app, no subscription.</p></div>
+      <div class="k-box sm feat"><div class="ico">🔎</div><h3>Finds your printers</h3><p>One click scans your network for Klipper printers and lists them by name. Add them one at a time or all at once.</p></div>
+      <div class="k-box sm feat"><div class="ico">📱</div><h3>Any screen can be the matrix</h3><p>Open the matrix fullscreen or in its own window on a spare laptop, tablet or phone, next to the LEDs or instead of them.</p></div>
+      <div class="k-box sm feat"><div class="ico">🔗</div><h3>One click to the printer</h3><p>Every printer has a button that opens its Mainsail or Fluidd page, so you can go from the overview straight to the printer that needs you.</p></div>
     </div>
   </section>
 
@@ -136,6 +139,8 @@
           <li>The D1 mini reads <code>print_stats</code>, <code>virtual_sdcard</code> and the heater temperatures from Moonraker's HTTP API. Use port 7125 for Moonraker, or 80 through Mainsail/Fluidd.</li>
           <li>Printers that aren't doing anything drop off the matrix, so the active ones get more room.</li>
           <li>The web page runs on the D1 mini itself, at <code>http://printmatrix.local</code>. Settings are stored on the board and survive updates.</li>
+          <li>The printer scan runs in your browser, not on the D1 mini: it asks every address on your network whether Moonraker answers on port 7125.</li>
+          <li>The matrix view at <code>http://printmatrix.local/?matrix</code> draws the same frames as the LEDs, so a screen and a real matrix always agree.</li>
           <li>Updates come from the public firmware releases over a verified HTTPS connection, and the firmware's checksum is checked before it's installed.</li>
         </ul>
       </div>
@@ -263,16 +268,20 @@
     <p class="lead">Everything is set up from a browser at <code>http://printmatrix.local</code>. These screenshots show four test printers.</p>
     <div class="shots">
       <figure class="wide">
-        <a href="images/live.png"><img src="images/live.png" width="1280" height="860" alt="Live tab: matrix preview with four printer zones and a status card for each printer" loading="lazy"></a>
-        <figcaption><b>Live.</b> The matrix preview shows the exact frame on the LEDs, with a status card for each printer below it.</figcaption>
+        <a href="images/live.png"><img src="images/live.png" width="1280" height="910" alt="Live tab: matrix preview with three active printer zones, Fullscreen and New window buttons, and a status card with a Mainsail / Fluidd button for each printer" loading="lazy"></a>
+        <figcaption><b>Live.</b> The matrix preview shows the exact frame on the LEDs, with a status card for each printer below it. The idle printer has dropped off the matrix to give the others more room. <b>Fullscreen</b> and <b>New window</b> open the matrix view, and each card links to the printer's Mainsail or Fluidd page.</figcaption>
       </figure>
       <figure>
-        <a href="images/printers.png"><img src="images/printers.png" width="1280" height="720" alt="Printers tab: a list of printers with name, IP address, port and API key" loading="lazy"></a>
-        <figcaption><b>Printers.</b> Add up to 32 printers by IP address. The order here is the order on the matrix.</figcaption>
+        <a href="images/printers.png"><img src="images/printers.png" width="1280" height="980" alt="Printers tab: a list of printers, and a network scan that found five printers, four already in the list" loading="lazy"></a>
+        <figcaption><b>Printers.</b> Up to 32 printers, in the order they appear on the matrix. <b>Find printers</b> scans your network in about 20 seconds and marks the ones already in the list.</figcaption>
       </figure>
       <figure>
         <a href="images/display.png"><img src="images/display.png" width="1280" height="860" alt="Display tab: matrix size, orientation, layout and brightness settings" loading="lazy"></a>
         <figcaption><b>Display.</b> Matrix size, orientation, layout, brightness, the finished-print effect and auto-sleep.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="images/matrix.png"><img class="screen" src="images/matrix.png" width="1280" height="420" alt="Matrix view: the LED matrix alone, filling a dark browser window" loading="lazy"></a>
+        <figcaption><b>Matrix view.</b> The matrix alone, as large as the screen allows, with round LEDs like the real thing. The buttons fade away after a few seconds. On a phone, add <code>http://printmatrix.local/?matrix</code> to the home screen and it opens without browser bars.</figcaption>
       </figure>
     </div>
   </section>
@@ -292,7 +301,7 @@
           <li>Power it up. The D1 mini opens a Wi-Fi network called <b>PrintMatrix-Setup</b>.</li>
           <li>Join it with your phone and pick your home Wi-Fi in the page that opens.</li>
           <li>Open <code>http://printmatrix.local</code>.</li>
-          <li>Under <b>Printers</b>, add each printer's IP address.</li>
+          <li>Under <b>Printers</b>, click <b>Find printers</b>, then <b>Add all</b> and <b>Save printers</b>. Or type in each printer's IP address.</li>
           <li>Under <b>Display</b>, set the matrix size. Under <b>Hardware</b>, check the orientation with the module-number test.</li>
         </ol>
       </div>
